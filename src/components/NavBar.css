@@ -1,0 +1,142 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 70px;
+  padding: 0 28px;
+  background: #fff;
+  border-bottom: 1px solid var(--color-border, #e5e7eb);
+}
+
+/* ---- 로고 ---- */
+.navbar__logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+}
+.navbar__logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--color-primary, #2d6b3f);
+  color: #fff;
+}
+.navbar__logo-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.navbar__logo-name {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-text, #111827);
+}
+.navbar__logo-sub {
+  font-size: 12px;
+  line-height: 1.1;
+  color: var(--color-muted, #6b7280);
+}
+
+/* ---- 가운데 메뉴 (바 높이를 꽉 채워서, 현재 메뉴의 밑줄이 바 아래 선에 닿게 한다) ---- */
+.navbar__menu {
+  flex: 1;
+  display: flex;
+  align-self: stretch;
+  justify-content: center;
+  gap: 24px;
+}
+.navbar__item {
+  display: flex;
+  align-items: center;
+  padding: 3px 0 0;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.navbar__item:hover:not(:disabled) {
+  color: var(--color-primary, #2d6b3f);
+}
+.navbar__item--active {
+  border-bottom-color: var(--color-primary, #2d6b3f);
+  color: var(--color-text, #111827);
+  font-weight: 700;
+}
+.navbar__item:disabled {
+  cursor: not-allowed;
+}
+
+/* ---- 오른쪽 ---- */
+.navbar__right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+.navbar__user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 500;
+}
+.navbar__logout {
+  padding: 7px 14px;
+  border: 1px solid var(--color-input-border, #d1d5db);
+  border-radius: 6px;
+  background: #fff;
+  color: #374151;
+  font-size: 12px;
+  cursor: pointer;
+}
+.navbar__logout:hover:not(:disabled) {
+  background: #f9fafb;
+}
+.navbar__logout:disabled {
+  cursor: not-allowed;
+}
+
+/* 비로그인일 때 */
+.navbar__text-button {
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--color-text, #111827);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.navbar__text-button:hover {
+  color: var(--color-primary, #2d6b3f);
+}
+.navbar__signup {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary, #2d6b3f);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.navbar__signup:hover {
+  background: var(--color-primary-dark, #245733);
+}

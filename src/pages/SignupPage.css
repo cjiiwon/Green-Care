@@ -1,0 +1,170 @@
+.signup-page {
+  --field-height: 40px;
+  --field-radius: 10px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: calc(100vh - 71px); /* 상단 바 높이만큼 뺀 나머지 */
+  padding: 40px 16px 56px;
+  background: var(--color-bg, #f8fafb);
+}
+
+.signup-card {
+  width: 100%;
+  max-width: 460px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--color-border, #e5e7eb);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+.signup-card__back {
+  padding: 0;
+  margin-bottom: 18px;
+  background: none;
+  border: none;
+  color: var(--color-muted, #6b7280);
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.signup-card__back:disabled {
+  cursor: not-allowed;
+}
+
+.signup-card__step {
+  margin: 0;
+  color: var(--color-primary, #2d6b3f);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.signup-card__title {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.signup-card__desc {
+  margin: 8px 0 28px;
+  color: var(--color-muted, #6b7280);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/* ---- 입력 항목 ---- */
+.signup-field {
+  margin-bottom: 18px;
+}
+.signup-field__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.signup-field__input {
+  width: 100%;
+  min-width: 0;
+  height: var(--field-height);
+  padding: 0 14px;
+  border: 1px solid var(--color-input-border, #d1d5db);
+  border-radius: var(--field-radius);
+  background: #fff;
+  color: var(--color-text, #111827);
+  font-size: 14px;
+}
+.signup-field__input:focus {
+  outline: none;
+  border-color: var(--color-primary, #2d6b3f);
+  box-shadow: 0 0 0 3px rgba(45, 107, 63, 0.15);
+}
+.signup-field__input:disabled {
+  background: #f8fafc;
+  color: var(--color-text, #111827);
+  -webkit-text-fill-color: var(--color-text, #111827); /* 일부 브라우저에서 비활성 글자가 흐려지는 것 방지 */
+}
+.signup-field__input--error {
+  border-color: var(--color-danger, #c62828);
+}
+.signup-field__row {
+  display: flex;
+  gap: 8px;
+}
+.signup-field__action {
+  flex: none;
+  height: var(--field-height);
+  padding: 0 16px;
+  border: none;
+  border-radius: var(--field-radius);
+  background: #1e293b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.signup-field__action:hover:not(:disabled) {
+  background: #0f172a;
+}
+.signup-field__action:disabled {
+  background: #8f98a6;
+  cursor: not-allowed;
+}
+.signup-field__hint {
+  margin: 6px 0 0;
+  color: #8a94a6;
+  font-size: 12px;
+}
+.signup-field__error {
+  margin: 6px 0 0;
+  color: var(--color-danger, #c62828);
+  font-size: 12px;
+}
+
+/* ---- 인증 결과 / 가입 오류 ---- */
+.signup-message {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.signup-message--success {
+  color: var(--color-primary, #2d6b3f);
+}
+.signup-message--error {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* ---- 가입 버튼 ---- */
+.signup-submit {
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary, #2d6b3f);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.signup-submit:hover:not(:disabled) {
+  background: var(--color-primary-dark, #245733);
+}
+.signup-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 가입 완료 화면 */
+.signup-card--done {
+  text-align: center;
+  padding: 48px 32px;
+}
+.signup-card--done .signup-card__title {
+  font-size: 22px;
+}
+.signup-card--done .signup-card__desc {
+  margin-bottom: 28px;
+}

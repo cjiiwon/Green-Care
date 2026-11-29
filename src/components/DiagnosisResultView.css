@@ -1,0 +1,49 @@
+.result-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+.result-view__plant {
+  margin: 0;
+  color: var(--color-primary, #2e7d32);
+  font-weight: 600;
+}
+.result-view__disease {
+  margin: 4px 0;
+  font-size: 1.5rem;
+}
+.result-view__meta {
+  margin: 0;
+  color: #4a5560;
+}
+.result-view__notice {
+  margin: 4px 0 0;
+  color: #7a8590;
+  font-size: 0.85rem;
+}
+.result-view__score {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #eef6ee;
+}
+.result-view__score-value {
+  font-size: 1.6rem;
+  color: var(--color-primary, #2e7d32);
+}
+.result-view__section h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.result-view__section ul,
+.result-view__section ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.result-view__section li p {
+  margin: 2px 0 8px;
+  color: #4a5560;
+}
