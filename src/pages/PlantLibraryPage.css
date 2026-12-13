@@ -1,0 +1,112 @@
+/* 내 식물 보관함 스타일 — 클래스 이름은 모두 pl- 로 시작해서 다른 화면과 겹치지 않습니다.
+   색은 맨 위의 변수(--pl-...)만 바꾸면 전체가 바뀝니다. (시안 색을 따랐습니다) */
+
+.pl {
+  --pl-primary: #466d45;
+  --pl-primary-dark: #365636;
+  --pl-primary-soft: #eff6f0;
+  --pl-text: #131729;
+  --pl-muted: #5f6b7a;
+  --pl-border: #e3e8ee;
+  --pl-bg: #f9fafc;
+  --pl-card: #ffffff;
+  --pl-danger: #b3261e;
+
+  /* 프로젝트 전체 글꼴이 따로 있으면 이 줄을 지우세요 */
+  font-family: system-ui, -apple-system, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px 64px;
+  color: var(--pl-text);
+  background: var(--pl-bg);
+  box-sizing: border-box;
+  text-align: left;
+}
+.pl *, .pl *::before, .pl *::after { box-sizing: border-box; }
+
+/* 제목 줄 */
+.pl-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 36px; }
+.pl-title { margin: 0 0 6px; font-size: 2rem; font-weight: 800; }
+.pl-subtitle { margin: 0; color: var(--pl-muted); }
+
+/* 버튼 */
+.pl-btn {
+  min-height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid transparent;
+  font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.pl-btn-primary { background: var(--pl-primary); color: #fff; }
+.pl-btn-primary:hover { background: var(--pl-primary-dark); }
+.pl :is(button, tr):focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+
+/* 로딩 · 오류 */
+.pl-state {
+  display: grid; justify-items: center; gap: 12px; text-align: center;
+  background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: 20px;
+  padding: 40px 20px;
+}
+.pl-state-inner { border: 0; padding: 32px 0; }
+.pl-state p { margin: 0; }
+.pl-error { color: var(--pl-danger); }
+.pl-hint { margin: 16px 0 0; color: var(--pl-muted); }
+.pl-spinner {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 4px solid var(--pl-primary-soft); border-top-color: var(--pl-primary);
+  animation: pl-spin 0.9s linear infinite;
+}
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pl-spinner { animation-duration: 3s; } }
+
+/* 왼쪽 목록 + 오른쪽 상세 */
+.pl-layout { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 28px; align-items: start; }
+.pl-side-title { margin: 0 0 14px; font-size: 0.95rem; font-weight: 700; color: var(--pl-muted); }
+.pl-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+
+/* 식물 카드 */
+.pl-card {
+  width: 100%; display: grid; gap: 14px; text-align: left; padding: 22px 22px;
+  background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: 20px;
+  color: inherit; font: inherit; cursor: pointer;
+}
+.pl-card:hover { border-color: var(--pl-primary); }
+.pl-card-selected { border: 2px solid var(--pl-primary); padding: 21px 21px; background: #f4f7f5; }
+.pl-card-top, .pl-card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pl-card-name { font-size: 1.1rem; font-weight: 800; }
+.pl-chip { padding: 4px 10px; border-radius: 8px; background: #f2f5f9; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.pl-card-meta { color: var(--pl-muted); font-size: 0.95rem; }
+.pl-card-score { font-size: 1.05rem; font-weight: 800; color: var(--pl-primary); }
+
+/* 오른쪽 상세 패널 */
+.pl-panel { background: var(--pl-card); border: 1px solid var(--pl-border); border-radius: 28px; padding: 28px; min-width: 0; }
+.pl-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
+.pl-panel-species { margin: 0 0 2px; color: var(--pl-primary); font-weight: 600; }
+.pl-panel-name { margin: 0; font-size: 1.7rem; font-weight: 800; }
+.pl-badge {
+  padding: 8px 14px; border-radius: 10px; background: var(--pl-primary-soft);
+  border: 1px solid #dbe9dc; color: var(--pl-primary-dark); font-weight: 800; white-space: nowrap;
+}
+.pl-section-title { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
+
+/* 진단 기록 표 */
+.pl-table-wrap { border: 1px solid var(--pl-border); border-radius: 18px; overflow-x: auto; background: var(--pl-bg); }
+.pl-table { width: 100%; border-collapse: collapse; text-align: left; }
+.pl-table th { padding: 18px 20px; font-size: 0.95rem; font-weight: 700; border-bottom: 1px solid var(--pl-border); white-space: nowrap; }
+.pl-table td { padding: 18px 20px; border-bottom: 1px solid var(--pl-border); }
+.pl-table tr:last-child td { border-bottom: 0; }
+.pl-row { cursor: pointer; }
+.pl-row:hover { background: #f1f5f2; }
+.pl-row-selected { background: #f4f7f5; font-weight: 800; }
+.pl-cell-score { color: var(--pl-primary); font-weight: 800; white-space: nowrap; }
+.pl-cell-note { color: var(--pl-muted); font-weight: 400; }
+.pl-result { margin-top: 24px; }
+
+/* 좁은 화면: 위아래로 쌓기 */
+@media (max-width: 860px) {
+  .pl-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .pl { padding: 24px 14px 48px; }
+  .pl-header { flex-direction: column; }
+  .pl-panel { padding: 18px; border-radius: 20px; }
+  .pl-panel-head { flex-direction: column; }
+}

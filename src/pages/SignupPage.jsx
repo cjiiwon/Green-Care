@@ -319,7 +319,7 @@ export default function SignupPage() {
             />
           </Field>
 
-          <Field id="signup-password" label="비밀번호" hint={fieldErrors.password ? null : '15자 이상'}>
+          <Field id="signup-password" label="비밀번호" hint={fieldErrors.password ? null : '8자 이상'}>
             <PasswordField
               id="signup-password"
               value={form.password}
