@@ -1,0 +1,28 @@
+/* 공통 색상과 기본 스타일 */
+:root {
+  --color-primary: #2d6b3f;       /* 포인트 녹색 (버튼, 강조) */
+  --color-primary-dark: #245733;  /* 녹색 버튼에 마우스를 올렸을 때 */
+  --color-navy: #10243a;          /* (첫 소개 화면 등에서 사용) */
+  --color-text: #111827;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-input-border: #d1d5db;
+  --color-bg: #f8fafb;
+  --color-danger: #c62828;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Pretendard', 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+button,
+input {
+  font-family: inherit;
+}

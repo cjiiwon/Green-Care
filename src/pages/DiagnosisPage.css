@@ -1,0 +1,159 @@
+/* 진단 화면 스타일 — 클래스 이름은 모두 dx- 로 시작해서 다른 화면과 겹치지 않습니다.
+   색은 맨 위의 변수(--dx-...)만 바꾸면 전체가 바뀝니다. */
+
+.dx {
+  --dx-primary: #466d45;
+  --dx-primary-dark: #365636;
+  --dx-primary-soft: #eff6f0;
+  --dx-text: #1d2b22;
+  --dx-muted: #5b6b61;
+  --dx-border: #d5e3d9;
+  --dx-bg: #f9fafc;
+  --dx-card: #ffffff;
+  --dx-danger: #b3261e;
+  --dx-radius: 16px;
+
+  /* 프로젝트 전체 글꼴이 따로 있으면 이 줄을 지우세요 */
+  font-family: system-ui, -apple-system, 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  color: var(--dx-text);
+  background: var(--dx-bg);
+  min-height: 100%;
+  box-sizing: border-box;
+}
+.dx *, .dx *::before, .dx *::after { box-sizing: border-box; }
+
+.dx-header { margin-bottom: 20px; }
+.dx-title { margin: 0 0 4px; font-size: 1.6rem; }
+.dx-subtitle { margin: 0; color: var(--dx-muted); }
+
+.dx-card {
+  background: var(--dx-card);
+  border: 1px solid var(--dx-border);
+  border-radius: var(--dx-radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.dx-center { text-align: center; }
+.dx-card-title { margin: 0 0 6px; font-size: 1.15rem; }
+.dx-hint { margin: 0 0 14px; color: var(--dx-muted); font-size: 0.95rem; }
+.dx-error { margin: 8px 0; color: var(--dx-danger); font-size: 0.95rem; }
+
+
+/* 버튼 */
+.dx-actions { display: flex; gap: 10px; margin-top: 16px; }
+.dx-actions .dx-btn { flex: 1; }
+.dx-btn {
+  min-height: 48px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.dx-btn-primary { background: var(--dx-primary); color: #fff; }
+.dx-btn-primary:hover:not(:disabled) { background: var(--dx-primary-dark); }
+.dx-btn-secondary { background: #fff; color: var(--dx-primary-dark); border-color: var(--dx-primary); }
+.dx-btn-secondary:hover:not(:disabled) { background: var(--dx-primary-soft); }
+.dx-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.dx :is(button, input, a):focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
+
+
+/* 이름 입력 */
+.dx-label { display: block; margin-bottom: 6px; font-weight: 600; }
+.dx-input {
+  width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--dx-border); font-size: 1rem; background: #fff; color: var(--dx-text);
+}
+.dx-input[aria-invalid='true'] { border-color: var(--dx-danger); }
+
+
+@media (max-width: 380px) {
+  .dx-actions { flex-direction: column; }
+}
+
+
+/* 카메라 / 사진 영역 */
+.dx-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #101914;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.dx-video, .dx-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dx-viewport-overlay {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: #fff; background: rgba(16, 25, 20, 0.6); font-size: 0.95rem;
+}
+
+
+/* 분석 중 */
+.dx-spinner {
+  width: 44px; height: 44px; margin: 8px auto 20px; border-radius: 50%;
+  border: 4px solid var(--dx-primary-soft); border-top-color: var(--dx-primary);
+  animation: dx-spin 0.9s linear infinite;
+}
+@keyframes dx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .dx-spinner { animation-duration: 3s; } }
+
+.dx-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dx-stage {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: 10px; border: 1px solid var(--dx-border); color: var(--dx-muted);
+}
+.dx-stage-mark {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 0.85rem; font-weight: 700; background: #eef3ef;
+}
+.dx-stage-active { color: var(--dx-text); border-color: var(--dx-primary); background: var(--dx-primary-soft); font-weight: 600; }
+.dx-stage-active .dx-stage-mark { background: var(--dx-primary); color: #fff; }
+.dx-stage-done { color: var(--dx-primary-dark); }
+.dx-stage-done .dx-stage-mark { background: var(--dx-primary-dark); color: #fff; }
+.dx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+
+/* 저장 완료 */
+.dx-check {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--dx-primary); color: #fff; font-size: 1.8rem;
+}
+
+
+/* ---- 진단 유형 선택 화면 ---- */
+.dx-select { text-align: center; padding-top: 24px; }
+.dx-select-title { margin: 0 0 10px; font-size: 2rem; font-weight: 800; }
+.dx-select-sub { margin: 0 0 40px; color: var(--dx-muted); }
+.dx-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; text-align: left; align-items: stretch; }
+.dx-type-card {
+  display: flex; flex-direction: column; padding: 28px;
+  background: #fff; border: 1px solid #e3e8ee; border-radius: 28px;
+}
+.dx-type-icon {
+  width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 20px;
+  border-radius: 16px; background: #eff6f0; color: var(--dx-primary); font-size: 1.6rem;
+}
+.dx-type-icon-blue { background: #f1f6fe; color: #4a67d6; }
+.dx-type-label { margin: 0 0 4px; color: var(--dx-primary); font-weight: 700; font-size: 0.9rem; }
+.dx-type-label-blue { color: #4a67d6; }
+.dx-type-title { margin: 0 0 12px; font-size: 1.4rem; font-weight: 800; }
+.dx-type-desc { margin: 0 0 20px; color: var(--dx-muted); line-height: 1.6; word-break: keep-all; }
+.dx-type-btn { margin-top: auto; width: 100%; }
+.dx-plant-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.dx-plant-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 14px 16px; background: #f9fafc; border: 1px solid #e3e8ee; border-radius: 16px;
+}
+.dx-plant-name { display: block; font-size: 0.95rem; }
+.dx-plant-meta { color: var(--dx-muted); font-size: 0.85rem; }
+.dx-plant-score { padding: 6px 12px; border-radius: 8px; background: #eff6f0; color: var(--dx-primary); font-weight: 800; white-space: nowrap; font-size: 0.9rem; }
+.dx-back {
+  background: none; border: 0; padding: 4px 0 12px; color: var(--dx-primary);
+  font-size: 0.95rem; cursor: pointer;
+}
+.dx-back:disabled { opacity: 0.4; cursor: default; }
+@media (max-width: 760px) {
+  .dx-select-grid { grid-template-columns: 1fr; }
+}
+
+/* 선택 화면은 카드 2개가 들어가야 해서 더 넓게 */
+.dx-wide { max-width: 1000px; }
