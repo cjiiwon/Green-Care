@@ -1,0 +1,39 @@
+.analysis-progress {
+  display: flex;
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.analysis-progress__item {
+  flex: 1;
+  text-align: center;
+}
+.analysis-progress__bar {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: #e2e8f0;
+  transition: background 0.2s;
+}
+.analysis-progress__label {
+  display: block;
+  margin-top: 12px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+/* 끝난 단계 */
+.analysis-progress__item--done .analysis-progress__bar {
+  background: #7eaa9b;
+}
+.analysis-progress__item--done .analysis-progress__label {
+  color: #334155;
+}
+/* 지금 단계 */
+.analysis-progress__item--active .analysis-progress__bar {
+  background: var(--color-primary, #2d6b3f);
+}
+.analysis-progress__item--active .analysis-progress__label {
+  color: var(--color-primary, #2d6b3f);
+  font-weight: 800;
+}

@@ -1,13 +1,13 @@
 // 순수 함수 모음 (화면 표시용 변환)
 
-/** "20261006" → full: "2026.10.06" / short: "10/06" */
+/** "20261006" → full: "2026-10-06" / short: "10/06" */
 export function formatDate(yyyymmdd, mode = 'full') {
   const s = String(yyyymmdd ?? '');
   if (!/^\d{8}$/.test(s)) return '';
   const y = s.slice(0, 4);
   const m = s.slice(4, 6);
   const d = s.slice(6, 8);
-  return mode === 'short' ? `${m}/${d}` : `${y}.${m}.${d}`;
+  return mode === 'short' ? `${m}/${d}` : `${y}-${m}-${d}`;
 }
 
 /** 0~1 숫자 → "0.82" */

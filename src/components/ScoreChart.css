@@ -1,0 +1,32 @@
+.score-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.score-chart__grid {
+  stroke: #e5e7eb;
+  stroke-width: 1;
+}
+.score-chart__axis {
+  fill: #6b7280;
+  font-size: 11px;
+}
+.score-chart__line {
+  fill: none;
+  stroke: var(--color-primary, #2d6b3f);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.score-chart__dot {
+  fill: var(--color-primary, #2d6b3f);
+}
+.score-chart__value {
+  fill: #111827;
+  font-size: 12px;
+}
+.score-chart__empty {
+  margin: 24px 0;
+  color: #6b7280;
+  font-size: 14px;
+}

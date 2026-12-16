@@ -1,30 +1,101 @@
 .plant-card {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px;
-  border: 1px solid #d5dde5;
-  border-radius: 10px;
+  gap: 18px;
+  padding: 18px;
+  border: 2px solid #e8ebe8;
+  border-radius: 20px;
   background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.plant-card:hover {
+  border-color: #c9d6cb;
+}
+.plant-card--selected,
+.plant-card--selected:hover {
+  border-color: var(--color-primary, #2d6b3f);
+  background: #f0f7f1;
+}
+
+.plant-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.plant-card__select {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;
   text-align: left;
   cursor: pointer;
 }
-.plant-card:hover {
-  border-color: var(--color-primary, #2e7d32);
-}
-.plant-card--selected {
-  border-color: var(--color-primary, #2e7d32);
-  box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.25);
-}
 .plant-card__name {
-  font-size: 1.05rem;
-  font-weight: 600;
+  margin-bottom: 4px;
+  font-size: 20px;
+  font-weight: 800;
 }
-.plant-card__date {
-  color: #4a5560;
-  font-size: 0.875rem;
+.plant-card__meta {
+  color: #6b7280;
+  font-size: 14px;
 }
-.plant-card__score {
-  color: var(--color-primary, #2e7d32);
-  font-weight: 700;
+
+.plant-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.plant-card__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #1f2937;
+  font-size: 14px;
+  cursor: not-allowed;
+}
+.plant-card__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid #9ca3af;
+  border-radius: 4px;
+  background: #fff;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+}
+.plant-card__check--on {
+  background: var(--color-primary, #2d6b3f);
+  border-color: var(--color-primary, #2d6b3f);
+}
+.plant-card__links {
+  display: inline-flex;
+  gap: 14px;
+}
+.plant-card__link {
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: not-allowed;
+}
+.plant-card__link--rename {
+  color: var(--color-primary, #2d6b3f);
+}
+.plant-card__link--delete {
+  color: #dc2626;
 }

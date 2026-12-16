@@ -2,7 +2,7 @@
 import { ApiClient } from '../core/ApiClient';
 import { ApiError, ERROR_CODES } from '../core/ApiError';
 import { USE_MOCK } from './config';
-import { db, newId, sleep } from './mock/mockDb';
+import { db, mockMode, newId, sleep } from './mock/mockDb';
 
 // 목록에 보여 줄 요약 정보만 뽑는다. (기록 목록은 getHistory에서)
 function toSummary(plant) {
@@ -51,12 +51,15 @@ export const PlantService = {
    * 입력: 없음
    * 출력: PlantSummary 배열 (이름, 최근 진단일, 종합 점수, 공유 여부)
    *
-   * [mock] 처음에는 "창가 감자", "베란다 감자" 2개. 비어 있는 상태를 보려면
-   *        mock/mockDb.js 의 SEED_PLANTS를 false로 바꾼다.
+   * [mock] 처음에는 "창가 감자", "베란다 감자" 2개.
+   *        화면 확인용: 주소 뒤에 ?mock=slow / ?mock=fail-list / ?mock=empty (mock/mockDb.js 설명 참고)
    */
   async list() {
     if (USE_MOCK) {
-      await sleep(400);
+      const mode = mockMode();
+      await sleep(mode === 'slow' ? 4000 : 400);
+      if (mode === 'fail-list') throw new ApiError(ERROR_CODES.NETWORK);
+      if (mode === 'empty') return [];
       return db.plants.map(toSummary);
     }
     // TODO: 주소는 API 명세에 맞게 수정
@@ -66,10 +69,13 @@ export const PlantService = {
   /**
    * 입력: 식물 번호
    * 출력: PlantHistory { plantId, name, records: [{ id, date, disease, score, result }] } (최근 기록이 맨 앞)
+   *
+   * [mock] 화면 확인용: ?mock=fail-history 를 붙이면 실패한다.
    */
   async getHistory(plantId) {
     if (USE_MOCK) {
       await sleep(400);
+      if (mockMode() === 'fail-history') throw new ApiError(ERROR_CODES.NETWORK);
       const plant = db.plants.find((p) => p.id === plantId);
       if (!plant) throw new ApiError(ERROR_CODES.NOT_FOUND);
       return { plantId: plant.id, name: plant.name, records: plant.records };

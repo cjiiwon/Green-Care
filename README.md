@@ -1,19 +1,11 @@
-# React + Vite
+# Green Care 프론트엔드 (1학기 범위 뼈대)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+```
+npm install
+npm run dev
+```
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- 파일마다 클래스/함수 이름과 입력·처리·출력 주석만 있고, 내용은 `// TODO`로 비워 두었습니다.
+- 2학기 구현 항목은 파일에 만들지 않았거나 `(2학기)`로 표시했습니다.
+- 작성 순서 추천: utils → core → services → components → pages
+- API 명세: https://plant-diagnosis-docs.vercel.app/

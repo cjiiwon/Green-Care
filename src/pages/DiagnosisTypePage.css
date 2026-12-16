@@ -1,0 +1,187 @@
+.type-page {
+  min-height: calc(100vh - 71px); /* 상단 바 높이만큼 뺀 나머지 */
+  padding: 64px 24px 80px;
+  background: var(--color-bg, #f8fafb);
+}
+.type-page__inner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.type-page__header {
+  text-align: center;
+}
+.type-page__title {
+  margin: 0;
+  color: #12261a;
+  font-size: 32px;
+  font-weight: 800;
+}
+.type-page__desc {
+  margin: 16px 0 0;
+  color: #5b6477;
+  font-size: 16px;
+}
+
+/* ---- 유형 카드 ---- */
+.type-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+  margin-top: 52px;
+}
+@media (max-width: 720px) {
+  .type-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 28px;
+  border: 2px solid #e8ebe8;
+  border-radius: 24px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.type-card:hover {
+  border-color: #c9d6cb;
+}
+.type-card--selected,
+.type-card--selected:hover {
+  border-color: var(--color-primary, #2d6b3f);
+  box-shadow: 0 0 0 6px rgba(45, 107, 63, 0.14);
+}
+.type-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+.type-card__icon--green {
+  background: #eaf3ea;
+  color: var(--color-primary, #2d6b3f);
+}
+.type-card__icon--blue {
+  background: #eaeefc;
+  color: #3156e0;
+}
+.type-card__label {
+  margin-top: 26px;
+  color: #4b5563;
+  font-size: 14px;
+}
+.type-card__label--blue {
+  color: #2447e0;
+}
+.type-card__title {
+  margin-top: 6px;
+  color: #12261a;
+  font-size: 26px;
+  font-weight: 800;
+}
+.type-card__text {
+  margin-top: 12px;
+  color: #5b6477;
+  font-size: 16px;
+  line-height: 1.7;
+  word-break: keep-all;
+}
+
+/* ---- 재진단할 식물 선택 ---- */
+.type-panel {
+  margin-top: 25px;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  background: #fff;
+}
+.type-panel__title {
+  margin: 0;
+  color: #12261a;
+  font-size: 20px;
+  font-weight: 800;
+}
+.type-panel__text {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+.type-plants {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.type-plant {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 18px 22px;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: not-allowed;
+}
+.type-plant__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.type-plant__name {
+  font-size: 17px;
+  font-weight: 800;
+}
+.type-plant__meta {
+  color: #6b7280;
+  font-size: 14px;
+}
+.type-plant__chevron {
+  margin-left: auto;
+  color: #9ca3af;
+}
+
+/* 보관한 식물이 없을 때 */
+.type-panel__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 36px 0 20px;
+  text-align: center;
+}
+.type-panel__empty-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.type-panel__empty-text {
+  margin: 8px 0 0;
+  color: #6b7280;
+  font-size: 15px;
+}
+.type-btn {
+  height: 50px;
+  margin-top: 28px;
+  padding: 0 34px;
+  border: none;
+  border-radius: 12px;
+  background: var(--color-primary, #2d6b3f);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.type-btn:hover {
+  background: var(--color-primary-dark, #245733);
+}

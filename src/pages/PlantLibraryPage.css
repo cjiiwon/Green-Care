@@ -1,0 +1,160 @@
+.library-page {
+  min-height: calc(100vh - 71px); /* 상단 바 높이만큼 뺀 나머지 */
+  padding: 40px 28px 72px;
+  background: var(--color-bg, #f8fafb);
+}
+.library-page__inner {
+  max-width: 1136px;
+  margin: 0 auto;
+}
+
+.library-page__back {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-muted, #6b7280);
+  font-size: 14px;
+  cursor: pointer;
+}
+.library-page__back:hover {
+  color: var(--color-text, #111827);
+}
+
+/* ---- 제목 줄 ---- */
+.library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 28px;
+}
+.library-header__title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.library-header__count {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.library-btn {
+  height: 50px;
+  padding: 0 28px;
+  border: 2px solid var(--color-primary, #2d6b3f);
+  border-radius: 12px;
+  background: var(--color-primary, #2d6b3f);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.library-btn:hover:not(:disabled) {
+  background: var(--color-primary-dark, #245733);
+}
+.library-btn--outline {
+  height: 44px;
+  padding: 0 22px;
+  background: #fff;
+  color: var(--color-primary, #2d6b3f);
+  font-size: 15px;
+}
+.library-btn--outline:hover:not(:disabled) {
+  background: #f1f7f1;
+}
+.library-btn:disabled {
+  cursor: not-allowed;
+}
+
+/* ---- 목록(왼쪽) + 상세(오른쪽) ---- */
+.library-layout {
+  display: grid;
+  grid-template-columns: 440px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .library-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.library-card {
+  padding: 32px;
+  border: 1px solid #e5e7eb;
+  border-radius: 24px;
+  background: #fff;
+}
+.library-card__hint {
+  margin: 0;
+  font-size: 16px;
+}
+.library-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.library-card__name {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+.library-card__divider {
+  margin: 24px 0;
+  border: none;
+  border-top: 1px solid #e5e7eb;
+}
+.library-card__title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+}
+.library-card__range {
+  margin: 8px 0 12px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* ---- 지난 진단 결과 목록 ---- */
+.history-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.history-row {
+  display: grid;
+  grid-template-columns: 45% 1fr auto;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 14px 28px;
+  border: 2px solid transparent;
+  border-bottom-color: #eceff1;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.history-row:hover {
+  background: #f8faf8;
+}
+.history-row--selected,
+.history-row--selected:hover {
+  border-color: var(--color-primary, #2d6b3f);
+  background: #e8f3ea;
+  font-weight: 800;
+}
+.history-row strong {
+  font-weight: 800;
+  text-align: right;
+}
