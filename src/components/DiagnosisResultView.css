@@ -1,49 +1,156 @@
-.result-view {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  text-align: left;
+.result-view__heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
 }
 .result-view__plant {
-  margin: 0;
-  color: var(--color-primary, #2e7d32);
-  font-weight: 600;
+  margin: 4px 0 0;
+  color: #64748b;
+  font-size: 13px;
 }
+
+.result-view__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  margin-top: 20px;
+}
+@media (max-width: 640px) {
+  .result-view__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- 왼쪽 ---- */
 .result-view__disease {
-  margin: 4px 0;
-  font-size: 1.5rem;
-}
-.result-view__meta {
   margin: 0;
-  color: #4a5560;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.result-view__confidence {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.result-view__label {
+  color: #64748b;
+  font-size: 14px;
+}
+.result-view__confidence-value {
+  color: var(--color-primary, #2d6b3f);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 26px;
+  font-weight: 700;
 }
 .result-view__notice {
-  margin: 4px 0 0;
-  color: #7a8590;
-  font-size: 0.85rem;
+  margin: 10px 0 24px;
+  color: #64748b;
+  font-size: 12px;
+}
+.result-view__section-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.result-view__text {
+  margin: 0 0 22px;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+/* ---- 오른쪽 ---- */
+.result-view__side {
+  padding-top: 18px;
 }
 .result-view__score {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: #eef6ee;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
 }
 .result-view__score-value {
-  font-size: 1.6rem;
-  color: var(--color-primary, #2e7d32);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1;
 }
-.result-view__section h3 {
-  margin: 0 0 8px;
-  font-size: 1.05rem;
+.result-view__score-max {
+  color: #64748b;
+  font-size: 16px;
+  font-weight: 700;
 }
-.result-view__section ul,
-.result-view__section ol {
+.result-view__guide {
+  margin-top: 18px;
+  padding: 22px 24px;
+  border: 1px solid #d8e8da;
+  border-radius: 16px;
+  background: #eef6ee;
+}
+.result-view__guide-title {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.result-view__guide ol {
   margin: 0;
   padding-left: 20px;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.75;
 }
-.result-view__section li p {
-  margin: 2px 0 8px;
-  color: #4a5560;
+.result-view__guide li {
+  margin-bottom: 8px;
+}
+.result-view__source {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--color-primary, #2d6b3f);
+  font-size: 13px;
+  text-decoration: underline;
+}
+
+/* ================= 보관함의 지난 진단 상세 (작은 모양) ================= */
+.record-detail__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+.record-detail__disease {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+}
+.record-detail__meta {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+.record-detail__title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+}
+.record-detail__text {
+  margin: 0 0 26px;
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.record-detail__guide {
+  margin: 0 0 20px;
+  padding-left: 22px;
+  color: #374151;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.record-detail__source {
+  color: var(--color-primary, #2d6b3f);
+  font-size: 14px;
+  text-decoration: underline;
 }

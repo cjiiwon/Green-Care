@@ -1,7 +1,8 @@
 // 화면에서 쓰는 작은 아이콘 모음 (선으로 그린 SVG). 크기는 size로, 색은 글자색(currentColor)을 따라간다.
-function Svg({ size = 20, strokeWidth = 1.8, children }) {
+function Svg({ size = 20, strokeWidth = 1.8, className, children }) {
   return (
     <svg
+      className={className}
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -71,6 +72,37 @@ export function ChevronRightIcon(props) {
   return (
     <Svg {...props}>
       <path d="m9 18 6-6-6-6" />
+    </Svg>
+  );
+}
+
+/** 카메라 아이콘 */
+export function CameraIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+      <circle cx="12" cy="13" r="3" />
+    </Svg>
+  );
+}
+
+/** 더하기(+) 아이콘 */
+export function PlusIcon(props) {
+  return (
+    <Svg {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </Svg>
+  );
+}
+
+/** 목록(줄이 그어진 네모) 아이콘 */
+export function ListBoxIcon(props) {
+  return (
+    <Svg {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M3 10h18" />
+      <path d="M3 15h18" />
     </Svg>
   );
 }

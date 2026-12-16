@@ -1,244 +1,169 @@
-// 진단: 촬영 · 미리보기 · 재촬영 · 분석 · 결과 · 보관
+// 진단: 촬영 → 미리보기 → 분석 → 결과 → 보관까지 한 페이지에서 단계(step)만 바꿔 가며 보여 준다.
 // mode: 'INITIAL'(초기 진단) / 'REDIAGNOSE'(재진단, 2학기). 1학기에는 INITIAL만 구현.
+//
+// step: CAMERA | CAMERA_DENIED | PREVIEW | ANALYZING | RESULT | SAVE_FAILED | SAVED
+// (2학기: ANALYSIS_ERROR 분석 실패 팝업)
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import AnalysisProgress from '../components/AnalysisProgress';
 import DiagnosisResultView from '../components/DiagnosisResultView';
-import { CameraController, CameraPermissionError } from '../core/CameraController';
-import { ERROR_CODES } from '../core/ApiError';
-import { ANALYSIS_STAGES, DiagnosisService } from '../services/DiagnosisService';
+import PhotoFrame from '../components/PhotoFrame';
+import { CameraIcon } from '../components/icons';
+import { CameraController } from '../core/CameraController';
+import { DiagnosisService } from '../services/DiagnosisService';
 import { PlantService } from '../services/PlantService';
-import { toViewResult } from '../utils/resultMapper';
-import { toPlantItem, toDashDate, toScoreText } from '../utils/plantMapper';
 import { validatePlantName } from '../utils/validators';
 import './DiagnosisPage.css';
 
-// step: SELECT | CAMERA | PREVIEW | CAMERA_DENIED | ANALYZING | RESULT | SAVE_FAILED | SAVED
-// SELECT = 진단 유형 선택 화면. 주소 뒤에 ?start=camera 가 붙으면 선택 화면 없이 바로 CAMERA로 시작
-// (2학기: ANALYSIS_ERROR 분석 실패 팝업)
-
-const LIBRARY_PATH = '/library'; // 보관함 주소 (App.jsx의 주소와 같아야 함)
-
-/** 입력: 분석 중 발생한 오류 / 출력: 화면에 보여 줄 문구 */
-function getAnalysisErrorText(error) {
-  if (error.code === ERROR_CODES.TIMEOUT) return '분석 시간이 초과되었습니다. 다시 시도해 주세요.';
-  if (error.code === ERROR_CODES.NETWORK) return '연결 상태를 확인하고 다시 시도해 주세요.';
-  return '분석을 완료하지 못했습니다. 다시 시도해 주세요.';
-}
-
-/** 입력: 카메라 시작 중 발생한 오류 / 출력: 화면에 보여 줄 문구 */
-function getCameraErrorText(error) {
-  const name = error.cause?.name; // 브라우저가 알려 준 원래 오류 이름
-  if (name === 'NotReadableError') {
-    return '다른 앱이나 브라우저 탭에서 카메라를 사용 중일 수 있습니다. 닫은 뒤 "카메라 다시 열기"를 눌러 주세요.';
-  }
-  if (name === 'NotFoundError') return '카메라를 찾지 못했습니다. 카메라가 연결되어 있는지 확인해 주세요.';
-  if (error instanceof CameraPermissionError) {
-    return '카메라 권한이 필요합니다. 브라우저 설정에서 카메라 사용을 허용해 주세요.';
-  }
-  return '카메라를 시작하지 못했습니다. 다시 시도해 주세요.';
-}
-
 export default function DiagnosisPage() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const startWithCamera = searchParams.get('start') === 'camera';
-  const videoRef = useRef(null);
-  const cameraRef = useRef(new CameraController());
+  const videoRef = useRef(null); // 카메라 영상을 보여 줄 <video>
+  const [camera] = useState(() => new CameraController());
 
   // 기억하는 값
   const [mode] = useState('INITIAL');
-  const [step, setStep] = useState(startWithCamera ? 'CAMERA' : 'SELECT');
-  const [photo, setPhoto] = useState(null);
+  const [step, setStep] = useState('CAMERA');
+  const [cameraReady, setCameraReady] = useState(false); // 카메라 영상이 나오는 중인지
+  const [photo, setPhoto] = useState(null); // 찍은 사진(Blob)
   const [photoUrl, setPhotoUrl] = useState(null); // 미리보기용 임시 주소
-  const [diagnosisId, setDiagnosisId] = useState(null);
+  const [diagnosisId, setDiagnosisId] = useState(null); // 분석이 돌려준 진단 번호
   const [result, setResult] = useState(null);
+  const [progressStage, setProgressStage] = useState(null); // 지금 분석 단계
+  const [errorMessage, setErrorMessage] = useState(''); // 촬영·분석 오류 문구
   const [plantName, setPlantName] = useState('');
   const [nameError, setNameError] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [progressStage, setProgressStage] = useState(null); // 업로드 → 전처리 → AI 분석 → 결과 생성
-  // 아래 3개는 뼈대에 없던 값 (안내 문구와 "촬영" 버튼 상태용)
-  const [cameraReady, setCameraReady] = useState(false); // 카메라 영상이 나오면 true
-  const [message, setMessage] = useState(''); // 촬영 실패, 분석 실패 안내
-  const [saveError, setSaveError] = useState(''); // 보관 실패 안내
-  const [cameraMessage, setCameraMessage] = useState(''); // 카메라를 못 켠 이유
-  // 진단 유형 선택 화면(오른쪽 카드)에 보여 줄 보관함 식물 목록
-  const [plants, setPlants] = useState([]);
-  const [plantsStatus, setPlantsStatus] = useState('LOADING'); // LOADING | ERROR | READY
 
-  // mount(): 화면을 그리고 startCamera() 호출
-  // unmount(): 카메라 끄기, 진행 중 분석 취소(DiagnosisService.cancel())
+  // 화면을 떠날 때 최신 값을 알기 위한 표시들
+  const photoUrlRef = useRef(null);
+  photoUrlRef.current = photoUrl;
+  const analyzingRef = useRef(false); // 빠르게 두 번 눌러도 한 번만 보내기
+  const savingRef = useRef(false);
+
+  /** mount(): 화면을 그리고 startCamera()를 호출한다.
+   *  unmount(): 화면을 떠날 때 카메라를 끄고, 진행 중인 분석 요청을 취소하고, 미리보기 주소를 해제한다. */
   useEffect(() => {
-    const camera = cameraRef.current;
-    if (startWithCamera) {
-      startCamera();
-    } else {
-      loadPlants();
-    }
+    startCamera();
     return () => {
       camera.stop();
       DiagnosisService.cancel();
+      if (photoUrlRef.current) URL.revokeObjectURL(photoUrlRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 미리보기 주소가 바뀌거나 화면을 떠날 때, 쓰던 주소를 해제
-  useEffect(() => {
-    return () => {
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-    };
-  }, [photoUrl]);
-
-  // ---- ⓪ 진단 유형 선택 ----
-  /** 선택 화면 오른쪽 카드에 보여 줄 보관함 식물 목록 불러오기 (실패해도 초기 진단은 가능) */
-  async function loadPlants() {
-    setPlantsStatus('LOADING');
-    try {
-      const list = await PlantService.list();
-      setPlants((list || []).map(toPlantItem));
-      setPlantsStatus('READY');
-    } catch (error) {
-      console.error('보관함 식물 목록 불러오기 실패:', error);
-      setPlantsStatus('ERROR');
-    }
-  }
-
-  /** "초기 진단 시작": 카메라 화면으로 */
-  function startInitial() {
-    setMessage('');
-    setStep('CAMERA');
-    startCamera();
-  }
-
-  /** "← 진단 유형 선택": 카메라를 끄고 선택 화면으로 (분석 중에는 사용 불가) */
-  function backToSelect() {
-    if (isAnalyzing) return;
-    cameraRef.current.stop();
-    setCameraReady(false);
-    setPhoto(null);
-    setPhotoUrl(null);
-    setMessage('');
-    setStep('SELECT');
-    loadPlants();
-  }
-
   // ---- ① 시작 · 촬영 ----
-  /** 처리: CameraController.start() → 성공 CAMERA / CameraPermissionError면 CAMERA_DENIED
+  /** 카메라를 켠다. 성공하면 CAMERA, 못 켜면(권한 거부 등) CAMERA_DENIED
    *  ("카메라 권한이 필요합니다. 브라우저 설정에서 카메라 사용을 허용해 주세요." + "카메라 다시 열기") */
   async function startCamera() {
-    if (!videoRef.current) return;
+    setErrorMessage('');
     setCameraReady(false);
+    setStep('CAMERA');
     try {
-      await cameraRef.current.start(videoRef.current);
-      // 기다리는 사이 새 요청이 있었거나 화면을 떠났다면 카메라가 꺼져 있음
-      if (cameraRef.current.isActive()) {
-        setCameraReady(true);
-        setStep('CAMERA');
-      }
+      await camera.start(videoRef.current);
+      if (camera.isActive()) setCameraReady(true);
     } catch (error) {
-      console.error('카메라 시작 실패:', error); // 원인 확인용 (F12 → Console)
-      setCameraMessage(getCameraErrorText(error));
       setStep('CAMERA_DENIED');
     }
   }
 
-  /** "촬영": capture()로 사진만 찍어 photo 저장 → stop()으로 카메라 끔 → 미리보기 주소 생성 → PREVIEW */
+  /** "촬영" 클릭: 사진만 찍어 photo에 저장 → 카메라를 끄고 → 미리보기 주소를 만들어 PREVIEW로 */
   async function capture() {
-    if (!cameraReady) return;
+    if (!cameraReady) return; // 카메라가 아직 안 켜졌으면 무시
     try {
-      const blob = await cameraRef.current.capture();
-      cameraRef.current.stop();
-      setCameraReady(false);
+      const blob = await camera.capture();
+      camera.stop();
       setPhoto(blob);
       setPhotoUrl(URL.createObjectURL(blob));
-      setMessage('');
+      setCameraReady(false);
+      setErrorMessage('');
       setStep('PREVIEW');
     } catch (error) {
-      console.error('촬영 실패:', error); // 원인 확인용 (F12 → Console)
-      setMessage('사진을 찍지 못했습니다. 다시 시도해 주세요.');
+      setErrorMessage('사진을 찍지 못했습니다. 다시 시도해 주세요.');
     }
   }
 
-  /** "재촬영"(분석 중 비활성): photo와 미리보기 주소 비우고 startCamera() 다시 호출 */
+  /** "재촬영" 클릭(분석 중에는 비활성): photo와 미리보기 주소를 비우고 카메라를 다시 켠다 */
   function retake() {
     if (isAnalyzing) return;
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
     setPhoto(null);
     setPhotoUrl(null);
-    setMessage('');
-    setStep('CAMERA');
     startCamera();
   }
 
   // ---- ② 분석 ----
-  /** "진단 시작": ① photo 없거나 isAnalyzing이면 무시 ② ANALYZING ③ DiagnosisService.analyze(photo, null, onProgress)
-   *  ④ onProgress로 진행 표시 갱신 ⑤ diagnosisId 저장 → DiagnosisService.getResult(diagnosisId) → 성공/실패 함수 */
+  /** "진단 시작" 클릭
+   *  ① photo가 없거나 이미 분석 중이면 무시 ② ANALYZING으로 변경
+   *  ③ DiagnosisService.analyze(photo, plantId, onProgress) (plantId는 재진단(2학기)에서만)
+   *  ④ onProgress로 진행 표시를 갱신 ⑤ 돌려받은 diagnosisId를 저장하고 getResult(diagnosisId)로 결과를 받는다 */
   async function startAnalysis() {
-    if (!photo || isAnalyzing) return;
+    if (!photo || analyzingRef.current) return;
+    analyzingRef.current = true;
     setIsAnalyzing(true);
-    setMessage('');
-    setProgressStage('UPLOAD');
+    setErrorMessage('');
+    setProgressStage(null);
     setStep('ANALYZING');
     try {
       const id = await DiagnosisService.analyze(photo, null, onProgress);
       setDiagnosisId(id);
-      const res = await DiagnosisService.getResult(id);
-      handleAnalysisSuccess(res);
+      const analysisResult = await DiagnosisService.getResult(id);
+      handleAnalysisSuccess(analysisResult);
     } catch (error) {
+      if (error?.name === 'AbortError') return; // 화면을 떠나며 취소한 경우: 아무것도 하지 않음
       handleAnalysisFailure(error);
     } finally {
+      analyzingRef.current = false;
       setIsAnalyzing(false);
     }
   }
 
-  /** 입력: 현재 분석 단계 / 처리: 진행 단계 강조 갱신 */
+  /** 입력: 현재 분석 단계 / 처리: 진행 단계 표시를 갱신 */
   function onProgress(stage) {
-    if (stage) setProgressStage(stage);
+    setProgressStage(stage);
   }
 
-  /** 입력: 분석 결과 / 처리: result 저장 + RESULT로 변경 */
-  function handleAnalysisSuccess(res) {
-    setResult(res);
+  /** 입력: 분석 결과 / 처리: result에 저장하고 RESULT로 바꾼다 */
+  function handleAnalysisSuccess(analysisResult) {
+    setResult(analysisResult);
     setStep('RESULT');
   }
 
-  /** (2학기) 오류 종류별 문구 + ANALYSIS_ERROR 팝업
-   *  1학기에는 팝업 대신, 사진을 유지한 채 미리보기로 돌아가 안내 문구만 보여 줍니다.
-   *  ("진단 시작"을 다시 누르면 재시도) */
+  /** 분석 실패. (2학기: 오류 종류별 문구 + ANALYSIS_ERROR 팝업 "종료 / 재시도"로 교체)
+   *  지금은 사진을 유지한 채 미리보기로 돌아가 안내 문구만 보여 준다. */
   function handleAnalysisFailure(error) {
-    if (error.name === 'AbortError') return; // 직접 취소한 경우는 오류로 보여 주지 않음
-    setMessage(getAnalysisErrorText(error));
+    setErrorMessage('분석을 완료하지 못했습니다. 다시 시도해 주세요.');
     setStep('PREVIEW');
   }
-  /** (2학기) "재시도" */
-  function retryAnalysis() {}
-  /** (2학기) "종료" */
-  function exitAnalysis() {}
 
   // ---- ③ 보관 · 종료 ----
-  /** 입력: 식물 이름 글자 / 처리: plantName 저장 + 오류 문구 지움 */
+  /** 입력: 식물 이름 글자 / 처리: plantName에 저장하고 오류 문구를 지운다 */
   function onNameInput(value) {
     setPlantName(value);
     setNameError('');
+    if (step === 'SAVE_FAILED') setStep('RESULT');
   }
 
-  /** "보관": ① isSaving이면 무시 ② validatePlantName() 검사 ③ PlantService.save(plantName, diagnosisId, photo, result)
-   *  (서버가 사진과 결과도 함께 받으므로 photo, result가 추가되었습니다. 목업은 앞의 두 개만 사용)
-   *  result는 서버에서 받은 원본 그대로 보냅니다. */
-  async function onSave() {
-    if (isSaving) return;
+  /** "보관" 클릭
+   *  ① 이미 보관 중이면 무시 ② validatePlantName()으로 이름 검사
+   *  ③ PlantService.save(plantName, diagnosisId) (새 식물 등록 + 첫 기록) */
+  async function onSave(event) {
+    event.preventDefault();
+    if (savingRef.current) return;
     const check = validatePlantName(plantName);
     if (!check.valid) {
       setNameError(check.message);
       return;
     }
+    savingRef.current = true;
     setIsSaving(true);
-    setSaveError('');
     try {
-      await PlantService.save(plantName.trim(), diagnosisId, photo, result);
+      await PlantService.save(plantName.trim(), diagnosisId);
       handleSaveSuccess();
     } catch (error) {
       handleSaveFailure(error);
     } finally {
+      savingRef.current = false;
       setIsSaving(false);
     }
   }
@@ -248,218 +173,164 @@ export default function DiagnosisPage() {
     setStep('SAVED');
   }
 
-  /** step을 SAVE_FAILED로 (결과와 입력한 이름은 그대로 두어 다시 보관 가능) */
+  /** step을 SAVE_FAILED로 (결과와 입력한 이름은 그대로 두어 다시 보관할 수 있게 한다) */
   function handleSaveFailure(error) {
-    if (error.code === ERROR_CODES.NETWORK || error.code === ERROR_CODES.TIMEOUT) {
-      setSaveError('보관하지 못했습니다. 연결 상태를 확인하고 다시 보관해 주세요.');
-    } else {
-      setSaveError('보관하지 못했습니다. 진단 결과를 유지했습니다. 다시 보관해 주세요.');
-    }
     setStep('SAVE_FAILED');
   }
 
-  /** "내 식물 보관함": /library 로 이동 */
+  /** "내 식물 보관함" 클릭: 보관함 화면으로 이동 */
   function goLibrary() {
-    navigate(LIBRARY_PATH);
+    navigate('/library');
   }
 
-  /** "다른 식물 진단": 처음 카메라 화면으로 돌아가 새 초기 진단 시작 */
+  /** "다른 식물 진단" 클릭: 진단 유형 선택 화면으로 이동한다 (화면을 떠나므로 카메라 등은 unmount에서 정리됨) */
   function startNewDiagnosis() {
-    setPhoto(null);
-    setPhotoUrl(null);
-    setDiagnosisId(null);
-    setResult(null);
-    setPlantName('');
-    setNameError('');
-    setSaveError('');
-    setMessage('');
-    setProgressStage(null);
-    setStep('CAMERA');
-    startCamera();
+    navigate('/diagnosis');
   }
 
-  // 분석 단계 표시용: 지금 몇 번째 단계인지
-  const stageIndex = ANALYSIS_STAGES.findIndex((s) => s.key === progressStage);
+  /** "← 식물 진단" 클릭: 진단 유형 선택 화면으로 돌아간다 */
+  function goBack() {
+    navigate('/diagnosis');
+  }
+
+  // ---- 화면 ----
+  const showCamera = step === 'CAMERA' || step === 'CAMERA_DENIED';
+  const showResult = step === 'RESULT' || step === 'SAVE_FAILED' || step === 'SAVED';
+  const isPhotoStep = step === 'PREVIEW' || step === 'ANALYZING';
+
+  let subtitle = null;
+  if (step === 'PREVIEW') subtitle = '촬영한 사진을 확인하고, 괜찮다면 진단을 시작해주세요.';
+  if (step === 'ANALYZING') subtitle = 'AI가 사진을 분석하고 있어요. 잠시만 기다려 주세요.';
+
+  // 왼쪽 버튼(촬영 / 재촬영)의 모양
+  let leftButtonClass = 'diag-btn--primary';
+  if (isPhotoStep) leftButtonClass = 'diag-btn--outline';
+  if (step === 'CAMERA_DENIED') leftButtonClass = 'diag-btn--ghost';
 
   return (
-    <main className={step === 'SELECT' ? 'dx dx-wide' : 'dx'} data-mode={mode}>
-      {/* SELECT: 진단 유형 선택 */}
-      {step === 'SELECT' && (
-        <section className="dx-select">
-          <h1 className="dx-select-title">진단 유형 선택</h1>
-          <p className="dx-select-sub">새로 등록하는 식물인지, 보관함의 기존 식물 재진단인지 선택해 주세요.</p>
+    <main className="diagnosis-page">
+      <div className="diagnosis-page__inner">
+        <button type="button" className="diagnosis-page__back" onClick={goBack}>
+          <span aria-hidden="true">←</span> 식물 진단
+        </button>
+        <h1 className="diagnosis-page__title">식물 초기 진단</h1>
+        {subtitle && <p className="diagnosis-page__subtitle">{subtitle}</p>}
 
-          <div className="dx-select-grid">
-            <article className="dx-type-card">
-              <div className="dx-type-icon" aria-hidden="true">＋</div>
-              <p className="dx-type-label">신규 식물</p>
-              <h2 className="dx-type-title">식물 초기 진단</h2>
-              <p className="dx-type-desc">처음 진단하는 식물입니다. 분석 후 식물 이름을 설정하여 보관함에 새롭게 등록합니다.</p>
-              <button type="button" className="dx-btn dx-btn-primary dx-type-btn" onClick={startInitial}>
-                초기 진단 시작
-              </button>
-            </article>
-
-            <article className="dx-type-card">
-              <div className="dx-type-icon dx-type-icon-blue" aria-hidden="true">▤</div>
-              <p className="dx-type-label dx-type-label-blue">기존 보관 식물</p>
-              <h2 className="dx-type-title">기존 식물 재진단</h2>
-              <p className="dx-type-desc">보관함에 등록된 식물의 변화를 진단하고 점수 추이를 업데이트합니다.</p>
-
-              {plantsStatus === 'LOADING' && <p className="dx-hint">보관함을 불러오는 중입니다…</p>}
-              {plantsStatus === 'ERROR' && <p className="dx-error">보관함 목록을 불러오지 못했습니다.</p>}
-              {plantsStatus === 'READY' && plants.length === 0 && <p className="dx-hint">보관한 식물이 없습니다.</p>}
-              {plantsStatus === 'READY' && plants.length > 0 && (
-                <ul className="dx-plant-list">
-                  {plants.map((item) => (
-                    <li key={item.id} className="dx-plant-row">
-                      <div>
-                        <strong className="dx-plant-name">{item.name}</strong>
-                        <span className="dx-plant-meta">최근 진단 {toDashDate(item.latestDate)}</span>
-                      </div>
-                      <span className="dx-plant-score">종합 {toScoreText(item.latestScore)}</span>
-                    </li>
-                  ))}
-                </ul>
+        {/* 촬영 영역: <video>는 사라지지 않게 계속 두고, 촬영 단계가 아닐 때만 숨긴다.
+            카메라 영상이 나오는 동안(cameraReady)은 점선 테두리를 없앤다 */}
+        <div
+          className={`capture-area${cameraReady ? ' capture-area--live' : ''}`}
+          style={{ display: showCamera ? undefined : 'none' }}
+        >
+          <video ref={videoRef} className="capture-area__video" playsInline muted />
+          <span className="capture-area__corner capture-area__corner--tl" />
+          <span className="capture-area__corner capture-area__corner--tr" />
+          <span className="capture-area__corner capture-area__corner--bl" />
+          <span className="capture-area__corner capture-area__corner--br" />
+          {!cameraReady && (
+            <div className="capture-area__placeholder">
+              <span className="capture-area__circle">
+                <CameraIcon size={40} />
+              </span>
+              {step === 'CAMERA_DENIED' ? (
+                <>
+                  <p className="capture-area__denied">
+                    카메라 권한이 필요합니다. 브라우저 설정에서 카메라 사용을 허용해 주세요.
+                  </p>
+                  <button type="button" className="diag-btn diag-btn--ghost" onClick={startCamera}>
+                    카메라 다시 열기
+                  </button>
+                </>
+              ) : (
+                <span className="capture-area__label">사진 촬영하여 업로드</span>
               )}
-              {/* (2학기) 목록에서 식물을 골라 재진단 시작 (mode = 'REDIAGNOSE') */}
-            </article>
-          </div>
-        </section>
-      )}
-
-      {step !== 'SELECT' && (
-        <header className="dx-header">
-          {(step === 'CAMERA' || step === 'CAMERA_DENIED' || step === 'PREVIEW') && (
-            <button type="button" className="dx-back" onClick={backToSelect} disabled={isAnalyzing}>
-              ← 진단 유형 선택
-            </button>
+            </div>
           )}
-          <h1 className="dx-title">식물 진단</h1>
-          <p className="dx-subtitle">사진 한 장으로 식물의 상태를 확인해 보세요.</p>
-        </header>
-      )}
-
-      {/* CAMERA: video는 항상 화면에 두고 숨기기만 합니다. (재촬영 때 바로 카메라를 다시 연결하려고) */}
-      <section className="dx-card" hidden={step !== 'CAMERA'}>
-        <h2 className="dx-card-title">식물을 촬영해 주세요</h2>
-        <p className="dx-hint">잎이 화면에 크게 보이도록 가까이서 찍으면 더 정확해요.</p>
-
-        <div className="dx-viewport">
-          <video ref={videoRef} className="dx-video" autoPlay playsInline muted onPlaying={() => setCameraReady(true)} />
-          {!cameraReady && <div className="dx-viewport-overlay">카메라를 켜는 중입니다…</div>}
         </div>
 
-        {message && step === 'CAMERA' && <p className="dx-error">{message}</p>}
+        {isPhotoStep && <PhotoFrame src={photoUrl} />}
 
-        <div className="dx-actions">
-          <button type="button" className="dx-btn dx-btn-primary" onClick={capture} disabled={!cameraReady}>
-            촬영
-          </button>
-          <button type="button" className="dx-btn dx-btn-primary" disabled>
-            진단 시작
-          </button>
-        </div>
-      </section>
-
-      {/* CAMERA_DENIED */}
-      {step === 'CAMERA_DENIED' && (
-        <section className="dx-card">
-          <h2 className="dx-card-title">카메라를 사용할 수 없어요</h2>
-          <p className="dx-error">{cameraMessage}</p>
-          <div className="dx-actions">
-            <button type="button" className="dx-btn dx-btn-primary" onClick={startCamera}>
-              카메라 다시 열기
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* PREVIEW */}
-      {step === 'PREVIEW' && (
-        <section className="dx-card">
-          <h2 className="dx-card-title">사진을 확인해 주세요</h2>
-          <p className="dx-hint">식물이 선명하게 보이면 진단을 시작하세요.</p>
-          <div className="dx-viewport">
-            {photoUrl && <img className="dx-photo" src={photoUrl} alt="진단할 식물 사진 미리보기" />}
-          </div>
-          {message && <p className="dx-error">{message}</p>}
-          <div className="dx-actions">
-            <button type="button" className="dx-btn dx-btn-secondary" onClick={retake} disabled={isAnalyzing}>
-              재촬영
-            </button>
-            <button type="button" className="dx-btn dx-btn-primary" onClick={startAnalysis} disabled={isAnalyzing}>
-              진단 시작
-            </button>
-          </div>
-        </section>
-      )}
-
-      {/* ANALYZING: 다른 버튼 없음 */}
-      {step === 'ANALYZING' && (
-        <section className="dx-card">
-          <h2 className="dx-card-title">분석 중입니다</h2>
-          <p className="dx-hint">잠시만 기다려 주세요.</p>
-          <div className="dx-spinner" />
-          <ol className="dx-stages">
-            {ANALYSIS_STAGES.map((stage, i) => {
-              let state = 'todo';
-              if (i < stageIndex) state = 'done';
-              if (i === stageIndex) state = 'active';
-              return (
-                <li key={stage.key} className={`dx-stage dx-stage-${state}`}>
-                  <span className="dx-stage-mark">{state === 'done' ? '✓' : i + 1}</span>
-                  <span>{stage.label}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
-
-      {/* RESULT / SAVE_FAILED: 결과는 그대로 두고 보관 영역에 실패 문구만 추가 */}
-      {(step === 'RESULT' || step === 'SAVE_FAILED') && (
-        <>
-          {/* 화면에는 변환한 값을, 보관 요청에는 원본 result를 사용 */}
-          <DiagnosisResultView result={toViewResult(result)} />
-          <section className="dx-card">
-            <h2 className="dx-card-title">내 식물 보관함에 보관하기</h2>
-            {step === 'SAVE_FAILED' && <p className="dx-error">{saveError}</p>}
-            <label className="dx-label" htmlFor="dx-plant-name">식물 이름</label>
-            <input
-              id="dx-plant-name"
-              className="dx-input"
-              type="text"
-              value={plantName}
-              placeholder="예: 창가 바질"
-              onChange={(e) => onNameInput(e.target.value)}
-              disabled={isSaving}
-            />
-            {nameError && <p className="dx-error">{nameError}</p>}
-            <div className="dx-actions">
-              <button type="button" className="dx-btn dx-btn-primary" onClick={onSave} disabled={isSaving}>
-                {isSaving ? '보관 중…' : '보관'}
+        {/* 촬영 / 미리보기 / 분석 중 버튼 */}
+        {!showResult && (
+          <>
+            <div className="diag-actions">
+              <button
+                type="button"
+                className={`diag-btn ${leftButtonClass}`}
+                disabled={step === 'ANALYZING' || step === 'CAMERA_DENIED'}
+                onClick={showCamera ? capture : retake}
+              >
+                {isPhotoStep ? '재촬영' : '촬영'}
+              </button>
+              <button
+                type="button"
+                className="diag-btn diag-btn--primary"
+                disabled={step !== 'PREVIEW'}
+                onClick={startAnalysis}
+              >
+                {step === 'ANALYZING' ? '분석 중' : '진단 시작'}
               </button>
             </div>
-          </section>
-        </>
-      )}
+            {errorMessage && (
+              <p className="diag-error" role="alert">
+                {errorMessage}
+              </p>
+            )}
+          </>
+        )}
 
-      {/* SAVED */}
-      {step === 'SAVED' && (
-        <section className="dx-card dx-center">
-          <div className="dx-check">✓</div>
-          <h2 className="dx-card-title">내 식물 보관함에 보관했습니다.</h2>
-          <div className="dx-actions">
-            <button type="button" className="dx-btn dx-btn-secondary" onClick={startNewDiagnosis}>
-              다른 식물 진단
-            </button>
-            <button type="button" className="dx-btn dx-btn-primary" onClick={goLibrary}>
-              내 식물 보관함
-            </button>
-          </div>
-        </section>
-      )}
+        {step === 'ANALYZING' && <AnalysisProgress currentStage={progressStage} />}
+
+        {/* 결과 · 보관 */}
+        {showResult && (
+          <>
+            <PhotoFrame src={photoUrl} />
+            <hr className="diag-divider" />
+            <DiagnosisResultView result={result} />
+            <hr className="diag-divider" />
+
+            {step === 'SAVED' ? (
+              <>
+                <p className="save-done" role="status">
+                  내 식물 보관함에 보관했습니다.
+                </p>
+                <div className="diag-actions">
+                  <button type="button" className="diag-btn diag-btn--primary" onClick={goLibrary}>
+                    내 식물 보관함
+                  </button>
+                  <button type="button" className="diag-btn diag-btn--outline" onClick={startNewDiagnosis}>
+                    다른 식물 진단
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form className="save-form" onSubmit={onSave} noValidate>
+                <label className="save-form__label" htmlFor="plant-name">
+                  식물 이름
+                </label>
+                <div className="save-form__row">
+                  <input
+                    id="plant-name"
+                    className="save-form__input"
+                    type="text"
+                    value={plantName}
+                    disabled={isSaving}
+                    onChange={(e) => onNameInput(e.target.value)}
+                  />
+                  <button type="submit" className="diag-btn diag-btn--primary" disabled={isSaving}>
+                    {isSaving ? '보관 중...' : '보관'}
+                  </button>
+                </div>
+                {(nameError || step === 'SAVE_FAILED') && (
+                  <p className="diag-error" role="alert">
+                    {nameError || '보관하지 못했습니다. 진단 결과를 유지했습니다. 다시 보관해 주세요.'}
+                  </p>
+                )}
+              </form>
+            )}
+          </>
+        )}
+      </div>
     </main>
   );
 }

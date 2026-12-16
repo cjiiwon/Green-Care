@@ -17,10 +17,10 @@ export function validateLoginId(v) {
   return result(true);
 }
 
-/** 8자 이상 */
+/** 15자 이상 */
 export function validatePassword(v) {
   if (!v) return result(false, '비밀번호를 입력해 주세요.');
-  if (v.length < 8) return result(false, '비밀번호는 8자 이상이어야 합니다.');
+  if (v.length < 15) return result(false, '비밀번호는 15자 이상이어야 합니다.');
   return result(true);
 }
 

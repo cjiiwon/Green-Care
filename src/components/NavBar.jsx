@@ -8,8 +8,7 @@ import { SessionStore } from '../core/SessionStore';
 import { UserIcon } from './icons';
 import './NavBar.css';
 
-const LOGO_TEXT = 'Green Care'; // 서비스 이름 (바꾸려면 여기만 수정)
-const LOGO_SUB = 'AI Botanical SaaS';
+const LOGO_TEXT = '식물 진단'; // 로고 글자 (바꾸려면 여기만 수정)
 
 // 로그인용 바의 메뉴. disabled는 2학기에 구현하는 화면이라 눌리지 않게 한다.
 const LOGGED_IN_MENUS = [
@@ -41,15 +40,15 @@ export default function NavBar() {
   const member = loggedIn ? SessionStore.getMember() : null;
   const userLabel = member ? `${member.nickname ?? member.name ?? member.id} 님 (${member.id})` : '';
 
-  /** highlight(path): 현재 화면의 메뉴인지 (로그인용 바에서 강조) */
+  /** highlight(path): 현재 화면의 메뉴인지 (로그인용 바에서 강조)
+   *  하위 화면(예: /diagnosis/initial)에서도 상위 메뉴(식물 진단)가 강조된다. */
   function isActive(path) {
-    return location.pathname === path;
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
   }
 
-  /** 로고 클릭: 로그인 상태면 기본 화면, 아니면 로그인 화면
-   *  (첫 소개 화면(Landing)을 만들면 항상 첫 화면('/')으로 바꾸면 된다) */
+  /** 로고 클릭: 로그인 여부와 상관없이 항상 첫 소개 화면('/')으로 이동 */
   function onClickLogo() {
-    navigate(loggedIn ? '/home' : '/login');
+    navigate('/');
   }
   function onClickLogin() {
     navigate('/login');
@@ -72,7 +71,6 @@ export default function NavBar() {
         </span>
         <span className="navbar__logo-text">
           <span className="navbar__logo-name">{LOGO_TEXT}</span>
-          <span className="navbar__logo-sub">{LOGO_SUB}</span>
         </span>
       </button>
 
